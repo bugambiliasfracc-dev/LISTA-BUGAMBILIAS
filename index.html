@@ -624,45 +624,45 @@
       saveState();
     }
 
-    function openScannerModal() {
-      document.getElementById('scanner-modal').classList.remove('hidden');
-      document.getElementById('scanner-modal').classList.add('flex');
-      document.getElementById('selected-neighbor-form').classList.add('hidden');
-      document.getElementById('quick-search-input').value = '';
-      document.getElementById('quick-search-results').innerHTML = '';
+    async function openScannerModal() {
+  const modal = document.getElementById('scanner-modal');
+  const reader = document.getElementById('qr-reader');
 
-      if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
-      html5QrCode.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          handleQrDecoded(decodedText);
-        },
-        () => {}
-      ).catch(() => {
-        document.getElementById('qr-reader').innerHTML = '<p class="text-white text-xs p-4 text-center">Cámara no disponible. Usa la búsqueda manual abajo.</p>';
-      });
-    }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.getElementById('selected-neighbor-form').classList.add('hidden');
+  document.getElementById('quick-search-input').value = '';
+  document.getElementById('quick-search-results').innerHTML = '';
 
-    function closeScannerModal() {
-      if (html5QrCode && html5QrCode.isScanning) {
-        html5QrCode.stop().catch(() => {});
-      }
-      document.getElementById('scanner-modal').classList.add('hidden');
-      document.getElementById('scanner-modal').classList.remove('flex');
-    }
+  if (html5QrCode && html5QrCode.isScanning) {
+    try { await html5QrCode.stop(); } catch (_) {}
+  }
 
-    function handleQrDecoded(id) {
-      for (const st of STREETS) {
-        const idx = state.streets[st].findIndex(r => r.id === id.trim());
-        if (idx !== -1) {
-          selectNeighborForPayment(st, idx);
-          if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
-          return;
-        }
-      }
-      alert('QR no encontrado en la base de datos: ' + id);
+  reader.innerHTML = '';
+  html5QrCode = new Html5Qrcode('qr-reader');
+
+  const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+  const onSuccess = (decodedText) => {
+    handleQrDecoded(decodedText);
+  };
+
+  try {
+    await html5QrCode.start({ facingMode: { exact: 'environment' } }, config, onSuccess, () => {});
+  } catch (_) {
+    try {
+      await html5QrCode.start({ facingMode: 'environment' }, config, onSuccess, () => {});
+    } catch (err) {
+      const msg = (err && (err.name || err.message)) ? `${err.name || 'Error'}: ${err.message || err}` : 'Permiso denegado o cámara no disponible';
+      reader.innerHTML = `
+        <div class="text-white text-xs p-4 text-center space-y-2">
+          <p>No se pudo abrir la cámara (${msg}).</p>
+          <button type="button" onclick="openScannerModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+            Reintentar cámara
+          </button>
+        </div>`;
     }
+  }
+}
 
     function quickSearchNeighbor() {
       const q = document.getElementById('quick-search-input').value.trim().toLowerCase();
