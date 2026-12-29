@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aportaciones - Fraccionamiento Bugambilias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #print-badge-area, #print-badge-area * { visibility: visible; }
+      #print-badge-area {
+        position: fixed;
+        inset: 0;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        background: white;
+      }
+    }
+    .tab-active {
+      background-color: #059669;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Fraccionamiento Bugambilias</h1>
+        <p class="text-emerald-100 text-xs sm:text-sm" id="header-period">Control de Aportaciones y Candados • Diciembre 2026</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="openScannerModal()" class="bg-white text-emerald-800 hover:bg-emerald-50 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+          📷 Escanear QR
+        </button>
+        <button onclick="exportToExcel()" class="bg-emerald-900 hover:bg-emerald-950 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+          📥 Exportar Excel (.xlsx)
+        </button>
+        <button onclick="confirmCloseMonth()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+          🗓️ Cierre de Mes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Ingresos del Mes</p>
+        <p class="text-2xl font-bold text-emerald-700 mt-1" id="kpi-ingresos">$0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Gastos Totales</p>
+        <p class="text-2xl font-bold text-rose-600 mt-1" id="kpi-gastos">$0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Pagados (OK)</p>
+        <p class="text-2xl font-bold text-sky-700 mt-1" id="kpi-ok">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Morosos (NOK)</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1" id="kpi-nok">0</p>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <section class="bg-white rounded-xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-1.5 items-center justify-between">
+      <div class="flex flex-wrap gap-1.5" id="street-tabs">
+        <!-- Populated by JS -->
+      </div>
+      <button onclick="openNewNeighborModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg">
+        + Nuevo Vecino
+      </button>
+    </section>
+
+    <!-- Street Table View -->
+    <section id="street-view" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-base sm:text-lg font-bold text-slate-800" id="current-street-title">MARGARITAS</h2>
+          <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full" id="street-subtotal">$0</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="search-input" oninput="renderTable()" placeholder="Buscar por nombre, casa o folio..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="status-filter" onchange="renderTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Todos</option>
+            <option value="OK">Solo OK</option>
+            <option value="NOK">Solo NOK (Morosos)</option>
+            <option value="PENDIENTE">Pendientes / Sin estado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-xs border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-3">#</th>
+              <th class="px-3 py-3">Nombre / Folios</th>
+              <th class="px-3 py-3">Casa</th>
+              <th class="px-3 py-3 text-center" title="Residente / Visitante / Moto">R / V / M</th>
+              <th class="px-3 py-3 text-right">Aporte</th>
+              <th class="px-3 py-3 text-center">Día</th>
+              <th class="px-3 py-3 text-center">Estado</th>
+              <th class="px-3 py-3">WhatsApp</th>
+              <th class="px-3 py-3 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="neighbors-tbody" class="divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Summary (INGRESOS - GASTOS) View -->
+    <section id="summary-view" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <h2 class="text-lg font-bold text-slate-800 border-b pb-2">Concentrado de Ingresos</h2>
+        <div id="street-totals-breakdown" class="space-y-2 text-sm"></div>
+        <div class="border-t pt-3 flex justify-between items-center text-base font-bold">
+          <span>TOTAL DE INGRESOS</span>
+          <span class="text-emerald-700" id="summary-total-ingresos">$0</span>
+        </div>
+        <div class="pt-4 space-y-3 border-t">
+          <h3 class="text-sm font-bold text-slate-700">Saldos de Referencia (Editables)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-500 block mb-1">Saldo anterior (Mes previo)</label>
+              <input type="number" id="saldo-anterior" oninput="saveSaldos()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 block mb-1">Saldo de referencia histórico</label>
+              <input type="number" id="saldo-historico" oninput="saveSaldos()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+            </div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex justify-between items-center">
+            <span class="text-sm font-semibold text-emerald-900">Balance del Mes (Ingresos - Gastos)</span>
+            <span class="text-lg font-bold" id="summary-balance">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h2 class="text-lg font-bold text-slate-800">Gastos del Mes</h2>
+          <button onclick="addExpenseRow()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg">
+            + Agregar Gasto
+          </button>
+        </div>
+        <div id="expenses-list" class="space-y-2"></div>
+        <div class="border-t pt-3 flex justify-between items-center text-base font-bold">
+          <span>TOTAL DE GASTOS</span>
+          <span class="text-rose-600" id="summary-total-gastos">$0</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QR Scanner & Quick Payment Modal -->
+  <div id="scanner-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-lg font-bold text-slate-800">Registro Rápido / Escáner QR</h3>
+        <button onclick="closeScannerModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[200px]"></div>
+
+      <div>
+        <label class="text-xs font-semibold text-slate-600 block mb-1">O busca manualmente (Nombre o Casa):</label>
+        <input type="text" id="quick-search-input" oninput="quickSearchNeighbor()" placeholder="Ej. 154 o Ana Karen..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div id="quick-search-results" class="mt-2 max-h-36 overflow-y-auto space-y-1"></div>
+      </div>
+
+      <div id="selected-neighbor-form" class="hidden border-t pt-4 space-y-3">
+        <div class="bg-emerald-50 p-3 rounded-lg">
+          <p class="text-xs font-semibold text-emerald-700 uppercase" id="sel-street"></p>
+          <p class="text-base font-bold text-slate-900" id="sel-name"></p>
+          <p class="text-xs text-slate-600" id="sel-meta"></p>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Monto de Aportación (MXN)</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="setQuickAmount(175)" class="px-3 py-1 bg-slate-100 hover:bg-emerald-100 rounded-lg text-xs font-semibold">$175</button>
+            <button type="button" onclick="setQuickAmount(350)" class="px-3 py-1 bg-slate-100 hover:bg-emerald-100 rounded-lg text-xs font-semibold">$350</button>
+            <button type="button" onclick="setQuickAmount(525)" class="px-3 py-1 bg-slate-100 hover:bg-emerald-100 rounded-lg text-xs font-semibold">$525</button>
+            <button type="button" onclick="setQuickAmount(0)" class="px-3 py-1 bg-slate-100 hover:bg-rose-100 rounded-lg text-xs font-semibold">$0</button>
+          </div>
+          <input type="number" id="sel-aporte" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">Día del pago</label>
+            <input type="number" min="1" max="31" id="sel-dia" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">Estado</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" onclick="saveQuickPayment('OK')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-lg">OK</button>
+              <button type="button" onclick="saveQuickPayment('NOK')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2 rounded-lg">NOK</button>
+              <button type="button" onclick="saveQuickPayment('-')" class="bg-slate-400 hover:bg-slate-500 text-white text-xs font-bold py-2 rounded-lg">-</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Folio(s) de candados entregados</label>
+          <input type="text" id="sel-folio" placeholder="Ej. 007 173" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Badge Print Modal -->
+  <div id="badge-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 text-center">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800">Gafete QR del Vecino</h3>
+        <button onclick="closeBadgeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div id="print-badge-area" class="p-4 border-2 border-dashed border-emerald-500 rounded-xl bg-white flex flex-col items-center space-y-2">
+        <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Fraccionamiento Bugambilias</p>
+        <p class="text-sm font-bold text-slate-900" id="badge-name"></p>
+        <p class="text-xs text-slate-600" id="badge-street-casa"></p>
+        <div id="badge-qrcode" class="p-2 bg-white"></div>
+        <p class="text-[10px] text-slate-400" id="badge-id"></p>
+      </div>
+      <button onclick="window.print()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm">
+        🖨️ Imprimir Gafete
+      </button>
+    </div>
+  </div>
+
+  <!-- New Neighbor Modal -->
+  <div id="new-neighbor-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800">Agregar Nuevo Vecino</h3>
+        <button onclick="closeNewNeighborModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Calle</label>
+          <select id="new-street" class="w-full border border-slate-300 rounded-lg px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Nombre completo</label>
+          <input type="text" id="new-name" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">Casa</label>
+            <input type="text" id="new-casa" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">WhatsApp</label>
+            <input type="text" id="new-wa" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">R</label>
+            <input type="text" id="new-r" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">V</label>
+            <input type="text" id="new-v" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 block mb-1">M</label>
+            <input type="text" id="new-m" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600 block mb-1">Folio(s) de candados</label>
+          <input type="text" id="new-folio" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <button onclick="saveNewNeighbor()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg mt-2">
+          Guardar Vecino
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bugambilias_db_v1';
+    const STREETS = ['MARGARITAS', 'AVE DEL PARAÍSO', 'CRISANTEMO', 'CERRADA S.A.A.'];
+    const MONTH_NAMES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+
+    const DEFAULT_STATE = {
+      month: 11, // 0-indexed: 11 = Diciembre
+      year: 2026,
+      saldoAnterior: 12283,
+      saldoHistorico: 9789,
+      expenses: [
+        { concept: 'SEGURIDAD', amount: 28500 },
+        { concept: 'CFE', amount: 0 },
+        { concept: '15 Conos para control de acceso y mantenimiento', amount: 1620 },
+        { concept: 'INTERNET', amount: 349 },
+        { concept: 'CANDADOS', amount: 600 }
+      ],
+      streets: {
+        'MARGARITAS': [
+          { id: 'MAR-154-1', num: '1', nombre: 'ANA KAREN VARGAS / VERÓNICA VARGAS', casa: '154', R: '1', V: '1', M: '', folio: '007 173', aporte: 350, dia: '1', status: 'OK', whatsapp: '462 337 7216' },
+          { id: 'MAR-160-2', num: '2', nombre: 'JUAN GRANADOS', casa: '160', R: '4', V: '', M: '', folio: '155 012 024 036', aporte: 350, dia: '3', status: 'OK', whatsapp: '' },
+          { id: 'MAR-166-3', num: '3', nombre: 'JOSÉ TORRES CUELLAR', casa: '166', R: '1', V: '', M: '1', folio: '144 157', aporte: 350, dia: '3', status: 'OK', whatsapp: '' },
+          { id: 'MAR-172-4', num: '4', nombre: 'CARLOS CASILLAS LAGUNA', casa: '172', R: '1', V: '', M: '', folio: 'Icikrlolaguna@outlook.com', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 210 3447' },
+          { id: 'MAR-173-5', num: '5', nombre: 'ROSA ELENA VALLE (PAOLA)', casa: '173', R: '3', V: '', M: '', folio: '145 025 172', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 305 8241' },
+          { id: 'MAR-178-6', num: '6', nombre: 'ANGEL GONZÁLEZ', casa: '178', R: '2', V: '', M: '2', folio: '001 013 011 005', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 147 7943' },
+          { id: 'MAR-179-7', num: '7', nombre: 'GERMÁN SAMANO', casa: '179', R: '1', V: '', M: '', folio: '', aporte: 350, dia: '3', status: 'OK', whatsapp: '461 110 8969' }
+        ],
+        'AVE DEL PARAÍSO': [
+          { id: 'AVE-167-1', num: '1', nombre: 'PEDRO GONZÁLEZ', casa: '167', R: '1', V: '1', M: '', folio: '136 165', aporte: 350, dia: '5', status: 'OK', whatsapp: '' },
+          { id: 'AVE-172-2', num: '2', nombre: 'PAMELA GUTIERREZ RANGEL', casa: '172', R: '3', V: '', M: '', folio: '045 057 069', aporte: 350, dia: '2', status: 'OK', whatsapp: '462 286 0092' },
+          { id: 'AVE-173-3', num: '3', nombre: 'SILVIA PEDROZA', casa: '173', R: '2', V: '', M: '', folio: '137 149', aporte: 350, dia: '3', status: 'OK', whatsapp: '462 211 3842' },
+          { id: 'AVE-178-4', num: '4', nombre: 'BERTHA CASTAÑEDA', casa: '178', R: '2', V: '', M: '1', folio: '', aporte: 350, dia: '8', status: 'OK', whatsapp: '' },
+          { id: 'AVE-179A-5', num: '5', nombre: 'JESSICA GARCÍA', casa: '179-A', R: '1', V: '', M: '1', folio: '', aporte: 175, dia: '4', status: 'OK', whatsapp: '' },
+          { id: 'AVE-179B-6', num: '6', nombre: 'MOISÉS DAVID GUDIÑO', casa: '179-B', R: '', V: '', M: '2', folio: '', aporte: 0, dia: '', status: '-', whatsapp: '' },
+          { id: 'AVE-184-7', num: '7', nombre: 'LIDIA RAMOS', casa: '184', R: '2', V: '', M: '', folio: '', aporte: 350, dia: '3', status: 'OK', whatsapp: '' }
+        ],
+        'CRISANTEMO': [
+          { id: 'CRI-28-1', num: '1', nombre: 'JORGE E. CABALLERO RIVERA', casa: '28', R: '2', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'OK', whatsapp: '462 101 3327' },
+          { id: 'CRI-34-2', num: '2', nombre: 'CARLOS DIMAS', casa: '34', R: '', V: '', M: '', folio: '', aporte: 350, dia: '2', status: 'OK', whatsapp: '' },
+          { id: 'CRI-35-3', num: '3', nombre: 'HUGO VÁZQUEZ', casa: '35', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-40-4', num: '4', nombre: 'GABRIELA REYES', casa: '40', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-41-5', num: '5', nombre: 'MAURICIO ROSAS SAMANO', casa: '41', R: '2', V: '', M: '', folio: '138 150', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 271 5329' },
+          { id: 'CRI-46-6', num: '6', nombre: 'KARINA GUEVARA REYES', casa: '46', R: '1', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-47-7', num: '7', nombre: 'CLAUDIO CÁRDENAS', casa: '47', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' }
+        ],
+        'CERRADA S.A.A.': [
+          { id: 'CER-23-1', num: '1', nombre: 'JAVIER BAHENA', casa: '23', R: '1', V: '', M: '', folio: '', aporte: 0, dia: '', status: '', whatsapp: '' },
+          { id: 'CER-29-2', num: '2', nombre: 'BEATRIZ HERNÁNDEZ', casa: '29', R: '2', V: '', M: '2', folio: '114 126 003', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 191 5118' },
+          { id: 'CER-35-3', num: '3', nombre: 'JUAN CARLOS GONZÁLEZ SÁNCHEZ', casa: '35', R: '2', V: '', M: '', folio: '058 070', aporte: 350, dia: '2', status: 'OK', whatsapp: '' },
+          { id: 'CER-41-4', num: '4', nombre: 'TERESA SALAZAR', casa: '41', R: '1', V: '', M: '', folio: '121', aporte: 350, dia: '11', status: 'OK', whatsapp: '462 402 3489' },
+          { id: 'CER-47-5', num: '5', nombre: 'ARTURO HERNÁNDEZ ALVARADO', casa: '47', R: '1', V: '2', M: '', folio: '080 167 179', aporte: 350, dia: '4', status: 'OK', whatsapp: '472 137 8422' },
+          { id: 'CER-53-6', num: '6', nombre: 'DANIELA MARTÍNEZ SPECIA', casa: '53', R: '2', V: '', M: '', folio: '', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 593 1969' },
+          { id: 'CER-59-7', num: '7', nombre: 'LILIANA SIERRA MORENO', casa: '59', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let activeTab = STREETS[0];
+    let html5QrCode = null;
+    let selectedNeighborRef = null;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+    }
+
+    function fmtMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('es-MX');
+    }
+
+    function getStreetTotal(street) {
+      return (state.streets[street] || []).reduce((s, r) => s + Number(r.aporte || 0), 0);
+    }
+
+    function getGrandTotalIngresos() {
+      return STREETS.reduce((sum, st) => sum + getStreetTotal(st), 0);
+    }
+
+    function getGrandTotalGastos() {
+      return state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    }
+
+    function updateKPIs() {
+      const ingresos = getGrandTotalIngresos();
+      const gastos = getGrandTotalGastos();
+      let okCount = 0, nokCount = 0;
+      STREETS.forEach(st => {
+        (state.streets[st] || []).forEach(r => {
+          if (r.status === 'OK') okCount++;
+          if (r.status === 'NOK') nokCount++;
+        });
+      });
+      document.getElementById('kpi-ingresos').textContent = fmtMoney(ingresos);
+      document.getElementById('kpi-gastos').textContent = fmtMoney(gastos);
+      document.getElementById('kpi-ok').textContent = okCount;
+      document.getElementById('kpi-nok').textContent = nokCount;
+      document.getElementById('header-period').textContent = `Control de Aportaciones y Candados • ${MONTH_NAMES[state.month]} ${state.year}`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('street-tabs');
+      container.innerHTML = '';
+      [...STREETS, 'INGRESOS - GASTOS'].forEach(tab => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${activeTab === tab ? 'tab-active shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+        btn.textContent = tab;
+        btn.onclick = () => switchTab(tab);
+        container.appendChild(btn);
+      });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderTabs();
+      if (tab === 'INGRESOS - GASTOS') {
+        document.getElementById('street-view').classList.add('hidden');
+        document.getElementById('summary-view').classList.remove('hidden');
+        renderSummary();
+      } else {
+        document.getElementById('street-view').classList.remove('hidden');
+        document.getElementById('summary-view').classList.add('hidden');
+        renderTable();
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('neighbors-tbody');
+      const search = document.getElementById('search-input').value.trim().toLowerCase();
+      const filter = document.getElementById('status-filter').value;
+      const rows = state.streets[activeTab] || [];
+
+      document.getElementById('current-street-title').textContent = activeTab;
+      document.getElementById('street-subtotal').textContent = `Total: ${fmtMoney(getStreetTotal(activeTab))}`;
+
+      tbody.innerHTML = '';
+      rows.forEach((r, idx) => {
+        const matchSearch = !search ||
+          r.nombre.toLowerCase().includes(search) ||
+          r.casa.toLowerCase().includes(search) ||
+          (r.folio || '').toLowerCase().includes(search);
+        const matchFilter = filter === 'ALL' ||
+          (filter === 'OK' && r.status === 'OK') ||
+          (filter === 'NOK' && r.status === 'NOK') ||
+          (filter === 'PENDIENTE' && (!r.status || r.status === '-'));
+        if (!matchSearch || !matchFilter) return;
+
+        const cleanWa = (r.whatsapp || '').replace(/\D/g, '');
+        const waLink = cleanWa ? `<a href="https://wa.me/52${cleanWa}" target="_blank" class="text-emerald-600 hover:underline font-medium text-xs">${r.whatsapp}</a>` : '<span class="text-slate-300 text-xs">—</span>';
+
+        const statusBadge =
+          r.status === 'OK' ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">OK</span>' :
+          r.status === 'NOK' ? '<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-xs font-bold">NOK</span>' :
+          '<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full text-xs font-bold">' + (r.status || '—') + '</span>';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 text-slate-400 text-xs">${r.num}</td>
+          <td class="px-3 py-2.5">
+            <div class="font-semibold text-slate-800 text-xs sm:text-sm">${r.nombre}</div>
+            <div class="text-[11px] text-slate-500">${r.folio ? 'Folios: ' + r.folio : 'Sin folios'}</div>
+          </td>
+          <td class="px-3 py-2.5 font-medium text-xs sm:text-sm">${r.casa}</td>
+          <td class="px-3 py-2.5 text-center text-xs text-slate-600">${r.R || 0} / ${r.V || 0} / ${r.M || 0}</td>
+          <td class="px-3 py-2.5 text-right font-bold text-emerald-700">${r.aporte > 0 ? fmtMoney(r.aporte) : '—'}</td>
+          <td class="px-3 py-2.5 text-center text-xs text-slate-600">${r.dia || '—'}</td>
+          <td class="px-3 py-2.5 text-center">${statusBadge}</td>
+          <td class="px-3 py-2.5">${waLink}</td>
+          <td class="px-3 py-2.5 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="openQuickEdit('${activeTab}', ${idx})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-semibold">Cobrar</button>
+              <button onclick="openBadgeModal('${activeTab}', ${idx})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-semibold">QR</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderSummary() {
+      const breakdown = document.getElementById('street-totals-breakdown');
+      breakdown.innerHTML = '';
+      STREETS.forEach(st => {
+        const div = document.createElement('div');
+        div.className = 'flex justify-between py-1 border-b border-slate-100';
+        div.innerHTML = `<span class="text-slate-600">${st}</span><span class="font-semibold">${fmtMoney(getStreetTotal(st))}</span>`;
+        breakdown.appendChild(div);
+      });
+      const totalIng = getGrandTotalIngresos();
+      const totalGas = getGrandTotalGastos();
+      const bal = totalIng - totalGas;
+
+      document.getElementById('summary-total-ingresos').textContent = fmtMoney(totalIng);
+      document.getElementById('summary-total-gastos').textContent = fmtMoney(totalGas);
+      const balEl = document.getElementById('summary-balance');
+      balEl.textContent = fmtMoney(bal);
+      balEl.className = `text-lg font-bold ${bal >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+
+      document.getElementById('saldo-anterior').value = state.saldoAnterior;
+      document.getElementById('saldo-historico').value = state.saldoHistorico;
+
+      const expList = document.getElementById('expenses-list');
+      expList.innerHTML = '';
+      state.expenses.forEach((exp, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2 items-center';
+        row.innerHTML = `
+          <input type="text" value="${exp.concept}" onchange="updateExpense(${i}, 'concept', this.value)" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+          <input type="number" value="${exp.amount}" onchange="updateExpense(${i}, 'amount', this.value)" class="w-28 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-right font-semibold" />
+          <button onclick="removeExpense(${i})" class="text-rose-500 hover:text-rose-700 font-bold px-2">&times;</button>
+        `;
+        expList.appendChild(row);
+      });
+    }
+
+    function updateExpense(idx, field, val) {
+      state.expenses[idx][field] = field === 'amount' ? Number(val || 0) : val;
+      saveState();
+      renderSummary();
+    }
+
+    function addExpenseRow() {
+      state.expenses.push({ concept: 'Nuevo gasto', amount: 0 });
+      saveState();
+      renderSummary();
+    }
+
+    function removeExpense(idx) {
+      state.expenses.splice(idx, 1);
+      saveState();
+      renderSummary();
+    }
+
+    function saveSaldos() {
+      state.saldoAnterior = Number(document.getElementById('saldo-anterior').value || 0);
+      state.saldoHistorico = Number(document.getElementById('saldo-historico').value || 0);
+      saveState();
+    }
+
+    function openScannerModal() {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      document.getElementById('scanner-modal').classList.add('flex');
+      document.getElementById('selected-neighbor-form').classList.add('hidden');
+      document.getElementById('quick-search-input').value = '';
+      document.getElementById('quick-search-results').innerHTML = '';
+
+      if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          handleQrDecoded(decodedText);
+        },
+        () => {}
+      ).catch(() => {
+        document.getElementById('qr-reader').innerHTML = '<p class="text-white text-xs p-4 text-center">Cámara no disponible. Usa la búsqueda manual abajo.</p>';
+      });
+    }
+
+    function closeScannerModal() {
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().catch(() => {});
+      }
+      document.getElementById('scanner-modal').classList.add('hidden');
+      document.getElementById('scanner-modal').classList.remove('flex');
+    }
+
+    function handleQrDecoded(id) {
+      for (const st of STREETS) {
+        const idx = state.streets[st].findIndex(r => r.id === id.trim());
+        if (idx !== -1) {
+          selectNeighborForPayment(st, idx);
+          if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+          return;
+        }
+      }
+      alert('QR no encontrado en la base de datos: ' + id);
+    }
+
+    function quickSearchNeighbor() {
+      const q = document.getElementById('quick-search-input').value.trim().toLowerCase();
+      const box = document.getElementById('quick-search-results');
+      box.innerHTML = '';
+      if (!q) return;
+      STREETS.forEach(st => {
+        state.streets[st].forEach((r, idx) => {
+          if (r.nombre.toLowerCase().includes(q) || r.casa.toLowerCase().includes(q)) {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left px-3 py-2 bg-slate-50 hover:bg-emerald-50 rounded-lg text-xs border border-slate-200';
+            btn.innerHTML = `<strong>${r.nombre}</strong> — Casa ${r.casa} <span class="text-slate-400">(${st})</span>`;
+            btn.onclick = () => selectNeighborForPayment(st, idx);
+            box.appendChild(btn);
+          }
+        });
+      });
+    }
+
+    function openQuickEdit(street, idx) {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      document.getElementById('scanner-modal').classList.add('flex');
+      document.getElementById('qr-reader').innerHTML = '';
+      selectNeighborForPayment(street, idx);
+    }
+
+    function selectNeighborForPayment(street, idx) {
+      selectedNeighborRef = { street, idx };
+      const r = state.streets[street][idx];
+      document.getElementById('selected-neighbor-form').classList.remove('hidden');
+      document.getElementById('sel-street').textContent = street;
+      document.getElementById('sel-name').textContent = r.nombre;
+      document.getElementById('sel-meta').textContent = `Casa ${r.casa} • Candados: R(${r.R || 0}) V(${r.V || 0}) M(${r.M || 0})`;
+      document.getElementById('sel-aporte').value = r.aporte || 350;
+      document.getElementById('sel-dia').value = r.dia || new Date().getDate();
+      document.getElementById('sel-folio').value = r.folio || '';
+    }
+
+    function setQuickAmount(val) {
+      document.getElementById('sel-aporte').value = val;
+    }
+
+    function saveQuickPayment(status) {
+      if (!selectedNeighborRef) return;
+      const { street, idx } = selectedNeighborRef;
+      const r = state.streets[street][idx];
+      r.aporte = Number(document.getElementById('sel-aporte').value || 0);
+      r.dia = document.getElementById('sel-dia').value;
+      r.folio = document.getElementById('sel-folio').value.trim();
+      r.status = status;
+      saveState();
+      closeScannerModal();
+      switchTab(street);
+    }
+
+    function openBadgeModal(street, idx) {
+      const r = state.streets[street][idx];
+      document.getElementById('badge-name').textContent = r.nombre;
+      document.getElementById('badge-street-casa').textContent = `${street} • Casa ${r.casa}`;
+      document.getElementById('badge-id').textContent = r.id;
+      const qrDiv = document.getElementById('badge-qrcode');
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, { text: r.id, width: 160, height: 160 });
+      document.getElementById('badge-modal').classList.remove('hidden');
+      document.getElementById('badge-modal').classList.add('flex');
+    }
+
+    function closeBadgeModal() {
+      document.getElementById('badge-modal').classList.add('hidden');
+      document.getElementById('badge-modal').classList.remove('flex');
+    }
+
+    function openNewNeighborModal() {
+      const sel = document.getElementById('new-street');
+      sel.innerHTML = STREETS.map(s => `<option value="${s}" ${s === activeTab ? 'selected' : ''}>${s}</option>`).join('');
+      document.getElementById('new-neighbor-modal').classList.remove('hidden');
+      document.getElementById('new-neighbor-modal').classList.add('flex');
+    }
+
+    function closeNewNeighborModal() {
+      document.getElementById('new-neighbor-modal').classList.add('hidden');
+      document.getElementById('new-neighbor-modal').classList.remove('flex');
+    }
+
+    function saveNewNeighbor() {
+      const st = document.getElementById('new-street').value;
+      const nombre = document.getElementById('new-name').value.trim();
+      const casa = document.getElementById('new-casa').value.trim();
+      if (!nombre || !casa) return alert('Ingresa al menos nombre y número de casa.');
+      const list = state.streets[st];
+      list.push({
+        id: `${st.slice(0,3)}-${casa}-${list.length+1}`.replace(/\s/g,''),
+        num: String(list.length + 1),
+        nombre: nombre.toUpperCase(),
+        casa,
+        R: document.getElementById('new-r').value.trim(),
+        V: document.getElementById('new-v').value.trim(),
+        M: document.getElementById('new-m').value.trim(),
+        folio: document.getElementById('new-folio').value.trim(),
+        aporte: 0,
+        dia: '',
+        status: '',
+        whatsapp: document.getElementById('new-wa').value.trim()
+      });
+      saveState();
+      closeNewNeighborModal();
+      switchTab(st);
+    }
+
+    function confirmCloseMonth() {
+      const nextMonth = (state.month + 1) % 12;
+      const nextYear = nextMonth === 0 ? state.year + 1 : state.year;
+      if (!confirm(`¿Ejecutar cierre de mes y avanzar a ${MONTH_NAMES[nextMonth]} ${nextYear}?\n\n• Todas las cantidades y días pasarán a cero/vacío.\n• Los estados "OK" se pondrán en blanco.\n• Se conservarán únicamente los "NOK" (morosos).`)) return;
+
+      state.month = nextMonth;
+      state.year = nextYear;
+      STREETS.forEach(st => {
+        state.streets[st].forEach(r => {
+          r.aporte = 0;
+          r.dia = '';
+          if (r.status === 'OK') r.status = '';
+        });
+      });
+      saveState();
+      if (activeTab === 'INGRESOS - GASTOS') renderSummary();
+      else renderTable();
+    }
+
+    function exportToExcel() {
+      const wb = XLSX.utils.book_new();
+      const dateHeader = `${state.year}-${String(state.month+1).padStart(2,'0')}-01`;
+
+      STREETS.forEach(st => {
+        const aoa = [
+          [st],
+          [],
+          ['', 'Nombre', 'CASA', 'R', 'V', 'M', 'APORTE', dateHeader, 'F/RECIBIDO', 'WHATSAPP']
+        ];
+        let total = 0;
+        (state.streets[st] || []).forEach(r => {
+          total += Number(r.aporte || 0);
+          aoa.push([r.num, r.nombre, r.casa, r.R, r.V, r.M, r.aporte || '-', r.dia || '-', r.status || '-', r.whatsapp]);
+          aoa.push([r.folio || '', '', '', '', '', '', '', '', '', '']);
+        });
+        aoa.push(['', 'TOTAL', '', '', '', '', total, '', '', '']);
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        XLSX.utils.book_append_sheet(wb, ws, st);
+      });
+
+      const summaryAoa = [
+        ['', 'TOTAL DE INGRESOS', '', '', 'GASTOS', '', 'SALDO MES ANTERIOR', '', 'SALDO REFERENCIA'],
+        ['', getGrandTotalIngresos(), '', state.expenses[0]?.concept || '', state.expenses[0]?.amount || 0, '', state.saldoAnterior, '', state.saldoHistorico]
+      ];
+      for (let i = 1; i < state.expenses.length; i++) {
+        summaryAoa.push(['', '', '', state.expenses[i].concept, state.expenses[i].amount]);
+      }
+      summaryAoa.push(['', '', '', 'TOTAL', getGrandTotalGastos()]);
+      const wsSum = XLSX.utils.aoa_to_sheet(summaryAoa);
+      XLSX.utils.book_append_sheet(wb, wsSum, 'INGRESOS - GASTOS');
+
+      XLSX.writeFile(wb, `LISTA_${MONTH_NAMES[state.month]}_${state.year}_BUGAMBILIAS.xlsx`);
+    }
+
+    renderTabs();
+    renderTable();
+    updateKPIs();
+  </script>
+</body>
+</html>
