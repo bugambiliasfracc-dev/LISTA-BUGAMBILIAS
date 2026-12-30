@@ -302,134 +302,54 @@
     const MONTH_NAMES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 
     const DEFAULT_STATE = {
-  "month": 11,
-  "year": 2026,
-  "saldoAnterior": 12283,
-  "saldoHistorico": 9789,
-  "expenses": [
-    { "concept": "SEGURIDAD", "amount": 28500 },
-    { "concept": "CFE", "amount": 0 },
-    { "concept": "15 Conos para control de acceso y mantenimiento", "amount": 1620 },
-    { "concept": "INTERNET", "amount": 349 },
-    { "concept": "CANDADOS", "amount": 600 }
-  ],
-  "streets": {
-    "MARGARITAS": [
-      { "id": "MAR-154-1", "num": "1", "nombre": "ANA KAREN VARGAS / VERÓNICA VARGAS", "casa": "154", "R": "1", "V": "1", "M": "", "folio": "007 173", "aporte": 350, "dia": "1", "status": "OK", "whatsapp": "462 337 7216" },
-      { "id": "MAR-160-2", "num": "2", "nombre": "JUAN GRANADOS", "casa": "160", "R": "4", "V": "", "M": "", "folio": "155 012 024 036", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-166-3", "num": "3", "nombre": "JOSÉ TORRES CUELLAR", "casa": "166", "R": "1", "V": "", "M": "1", "folio": "144 157", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-172-4", "num": "4", "nombre": "CARLOS CASILLAS LAGUNA", "casa": "172", "R": "1", "V": "", "M": "", "folio": "Icikrlolaguna@outlook.com", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 210 3447" },
-      { "id": "MAR-173-5", "num": "5", "nombre": "ROSA ELENA VALLE (PAOLA)", "casa": "173", "R": "3", "V": "", "M": "", "folio": "145 025 172", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "462 305 8241" },
-      { "id": "MAR-178-6", "num": "6", "nombre": "ANGEL GONZÁLEZ", "casa": "178", "R": "2", "V": "", "M": "2", "folio": "001 013 011 005", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "462 147 7943" },
-      { "id": "MAR-179-7", "num": "7", "nombre": "GERMÁN SAMANO", "casa": "179", "R": "1", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "461 110 8969" },
-      { "id": "MAR-184-8", "num": "8", "nombre": "ERIKA GUZMAN", "casa": "184", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "MAR-185-9", "num": "9", "nombre": "ANDREA VILLA", "casa": "185", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "MAR-190-10", "num": "10", "nombre": "SARA MARTÍNEZ V.", "casa": "190", "R": "1", "V": "3", "M": "", "folio": "006 163 175 186", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 158 5079" },
-      { "id": "MAR-191-11", "num": "11", "nombre": "ALBA QUINTANA", "casa": "191", "R": "1", "V": "2", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "462 102 7097" },
-      { "id": "MAR-196-12", "num": "12", "nombre": "SAÚL PÉREZ", "casa": "196", "R": "2", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "462 480 3635" },
-      { "id": "MAR-197-13", "num": "13", "nombre": "JESÚS SUÁREZ GÓMEZ", "casa": "197", "R": "1", "V": "", "M": "", "folio": "8", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 109 8395" },
-      { "id": "MAR-202-14", "num": "14", "nombre": "ESTHER MEDINA", "casa": "202", "R": "1", "V": "", "M": "", "folio": "109", "aporte": 350, "dia": "12", "status": "OK", "whatsapp": "462 185 7216" },
-      { "id": "MAR-203-15", "num": "15", "nombre": "IRENE ARANDA", "casa": "203", "R": "4", "V": "", "M": "", "folio": "076 064 123 111", "aporte": 350, "dia": "16", "status": "OK", "whatsapp": "462 117 8925" },
-      { "id": "MAR-208-16", "num": "16", "nombre": "EDUARDO CASTILLO", "casa": "208", "R": "1", "V": "", "M": "1", "folio": "", "aporte": 350, "dia": "8", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-209-17", "num": "17", "nombre": "OLGA GRANADOS", "casa": "209", "R": "3", "V": "", "M": "", "folio": "048 060 072", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-214-18", "num": "18", "nombre": "MA. TRINIDAD HERNÁNDEZ", "casa": "214", "R": "3", "V": "1", "M": "", "folio": "005 017 029 164", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "462 134 6443" },
-      { "id": "MAR-220-19", "num": "19", "nombre": "JULIETA ZAMUDIO", "casa": "220", "R": "1", "V": "", "M": "", "folio": "104", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 299 8577" },
-      { "id": "MAR-221-20", "num": "20", "nombre": "IVÁN RUIZ GONZÁLEZ", "casa": "221", "R": "3", "V": "", "M": "", "folio": "m018 024", "aporte": 350, "dia": "1", "status": "OK", "whatsapp": "462 233 3588" },
-      { "id": "MAR-226-21", "num": "21", "nombre": "ERICK JOSUÉ ARANDA MORALES", "casa": "226", "R": "1", "V": "", "M": "", "folio": "37", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-227-22", "num": "22", "nombre": "SAMUEL CORONA AGUAS", "casa": "227", "R": "2", "V": "1", "M": "", "folio": "095 107 182", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "462 207 0547" },
-      { "id": "MAR-232-23", "num": "23", "nombre": "MAYELA SOLEDAD LÓPEZ", "casa": "232", "R": "2", "V": "", "M": "", "folio": "MAYE.LOPEZ.NAVARRO@GMAIL.COM", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 169 9574" },
-      { "id": "MAR-233-24", "num": "24", "nombre": "JUDITH DELGADO", "casa": "233", "R": "1", "V": "", "M": "2", "folio": "143 014", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "462 210 9430" },
-      { "id": "MAR-238-25", "num": "25", "nombre": "LUPITA ZAMUDIO", "casa": "238", "R": "1", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "-", "whatsapp": "462 233 6901" },
-      { "id": "MAR-239-26", "num": "26", "nombre": "LUIS ENRIQUE GONZÁLEZ", "casa": "239", "R": "", "V": "", "M": "1", "folio": "M004", "aporte": 350, "dia": "14", "status": "OK", "whatsapp": "" },
-      { "id": "MAR-244-27", "num": "27", "nombre": "CRISTINA RAMÓN", "casa": "244", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "MAR-245-28", "num": "28", "nombre": "vacío", "casa": "245", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "MAR-250-29", "num": "29", "nombre": "Vacío", "casa": "250", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "MAR-251-30", "num": "30", "nombre": "CÉSAR MARTÍN MARTÍNEZ", "casa": "251", "R": "1", "V": "", "M": "", "folio": "56", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 329 2541" }
-    ],
-    "AVE DEL PARAÍSO": [
-      { "id": "AVE-167-1", "num": "1", "nombre": "PEDRO GONZÁLEZ", "casa": "167", "R": "1", "V": "1", "M": "", "folio": "136 165", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-172-2", "num": "2", "nombre": "PAMELA GUTIERREZ RANGEL", "casa": "172", "R": "3", "V": "", "M": "", "folio": "045 057 069", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 286 0092" },
-      { "id": "AVE-173-3", "num": "3", "nombre": "SILVIA PEDROZA", "casa": "173", "R": "2", "V": "", "M": "", "folio": "137 149", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "462 211 3842" },
-      { "id": "AVE-178-4", "num": "4", "nombre": "BERTHA CASTAÑEDA", "casa": "178", "R": "2", "V": "", "M": "1", "folio": "", "aporte": 350, "dia": "8", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-179A-5", "num": "5", "nombre": "JESSICA GARCÍA", "casa": "179-A", "R": "1", "V": "", "M": "1", "folio": "", "aporte": 175, "dia": "4", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-179B-6", "num": "6", "nombre": "MOISÉS DAVID GUDIÑO", "casa": "179-B", "R": "", "V": "", "M": "2", "folio": "", "aporte": 0, "dia": "", "status": "-", "whatsapp": "" },
-      { "id": "AVE-184-7", "num": "7", "nombre": "LIDIA RAMOS", "casa": "184", "R": "2", "V": "", "M": "", "folio": "eirramos55@gmail.com", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-185-8", "num": "8", "nombre": "VICTORIA ESPINOZA", "casa": "185", "R": "1", "V": "3", "M": "", "folio": "119 170 158 181", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-190-9", "num": "9", "nombre": "MIGUEL ÁNGEL AGUIRRE", "casa": "190", "R": "2", "V": "", "M": "1", "folio": "miguelmag0929@hotmail.com; iselaramirez1409@gmail.com; aguirrekiara2108@gmail.com", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-195-10", "num": "10", "nombre": "ROSA MARÍA FLORES", "casa": "195", "R": "1", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-196-11", "num": "11", "nombre": "PEDRO DIOSDADO", "casa": "196", "R": "2", "V": "", "M": "", "folio": "043 055", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-197-12", "num": "12", "nombre": "GILBERTO AGUILAR", "casa": "197", "R": "3", "V": "1", "M": "1", "folio": "078 090 102 185 m026", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 211 6268" },
-      { "id": "AVE-202-13", "num": "13", "nombre": "IRMA VARGAS SANDOVAL", "casa": "202", "R": "2", "V": "", "M": "1", "folio": "139 151 m015", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-203-14", "num": "14", "nombre": "VIRIDIANA  CLEMENTE RUBIO", "casa": "203", "R": "1", "V": "", "M": "2", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-208-15", "num": "15", "nombre": "CELIA MARTÍNEZ", "casa": "208", "R": "1", "V": "1", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-209-16", "num": "16", "nombre": "ALICIA / CARLOS BELTRÁN", "casa": "209", "R": "1", "V": "", "M": "1", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "462 275 0608" },
-      { "id": "AVE-215-17", "num": "17", "nombre": "ANTONIO CHÁVEZ / ELIZABETH LÓPEZ", "casa": "215", "R": "1", "V": "1", "M": "1", "folio": "", "aporte": 0, "dia": "", "status": "-", "whatsapp": "462 305 4885" },
-      { "id": "AVE-220-18", "num": "18", "nombre": "ANTONIO RAMÍREZ", "casa": "220", "R": "3", "V": "", "M": "", "folio": "041 065 077", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 189 1989" },
-      { "id": "AVE-226-19", "num": "19", "nombre": "ÁNGELES ALCOCER", "casa": "226", "R": "2", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "442 117 1926" },
-      { "id": "AVE-232-20", "num": "20", "nombre": "MA. ÁNGELES ROMO", "casa": "232", "R": "1", "V": "1", "M": "", "folio": "128 189 140", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-238-21", "num": "21", "nombre": "MA. BÁRBARA HERNÁNDEZ", "casa": "238", "R": "2", "V": "", "M": "", "folio": "053 187", "aporte": 0, "dia": "", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-244-22", "num": "22", "nombre": "ZARELI", "casa": "244", "R": "2", "V": "", "M": "", "folio": "044 033", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "" },
-      { "id": "AVE-250-23", "num": "23", "nombre": "MARTÍN RAMÍREZ", "casa": "250", "R": "2", "V": "", "M": "", "folio": "011 023", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" }
-    ],
-    "CRISANTEMO": [
-      { "id": "CRI-28-1", "num": "1", "nombre": "JORGE E. CABALLERO RIVERA", "casa": "28", "R": "2", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "OK", "whatsapp": "462 101 3327" },
-      { "id": "CRI-34-2", "num": "2", "nombre": "CARLOS DIMAS", "casa": "34", "R": "", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "CRI-35-3", "num": "3", "nombre": "HUGO VÁZQUEZ", "casa": "35", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-40-4", "num": "4", "nombre": "GABRIELA REYES", "casa": "40", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-41-5", "num": "5", "nombre": "MAURICIO ROSAS SAMANO", "casa": "41", "R": "2", "V": "", "M": "", "folio": "138 150", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 271 5329" },
-      { "id": "CRI-46-6", "num": "6", "nombre": "KARINA GUEVARA REYES", "casa": "46", "R": "1", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-47-7", "num": "7", "nombre": "CLAUDIO CÁRDENAS", "casa": "47", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-52-8", "num": "8", "nombre": "ALEJANDRO MORENO GALLARDO", "casa": "52", "R": "2", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "7", "status": "OK", "whatsapp": "462 117 6163" },
-      { "id": "CRI-53-9", "num": "9", "nombre": "JORGE CABALLERO VELARDE", "casa": "53", "R": "2", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "OK", "whatsapp": "462 190 9507" },
-      { "id": "CRI-58-10", "num": "10", "nombre": "RUTH EUDAVE V.", "casa": "58", "R": "1", "V": "2", "M": "", "folio": "132 188 169", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "CRI-59-11", "num": "11", "nombre": "JORGE BALLESTEROS", "casa": "59", "R": "2", "V": "", "M": "", "folio": "094 106 m013", "aporte": 400, "dia": "1", "status": "OK", "whatsapp": "462 631 1311" },
-      { "id": "CRI-64-12", "num": "12", "nombre": "NORMA MURRIETA", "casa": "64", "R": "1", "V": "", "M": "1", "folio": "m017", "aporte": 350, "dia": "6", "status": "OK", "whatsapp": "462 484 1904" },
-      { "id": "CRI-65-13", "num": "13", "nombre": "LUIS SALVADOR HERRERA", "casa": "65", "R": "1", "V": "", "M": "", "folio": "20", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 268 9131" },
-      { "id": "CRI-71-14", "num": "14", "nombre": "RODOLFO HERNÁNDEZ", "casa": "71", "R": "2", "V": "", "M": "", "folio": "142 154 159", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 3322 6302" },
-      { "id": "CRI-76-15", "num": "15", "nombre": "ESTRELLA AMÉZQUITA", "casa": "76", "R": "", "V": "", "M": "", "folio": "m001", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "CRI-77-16", "num": "16", "nombre": "FRANCISCA MIRELES", "casa": "77", "R": "1", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "462 336 4487" },
-      { "id": "CRI-82-17", "num": "17", "nombre": "TANIA ELIZABETH E.", "casa": "82", "R": "1", "V": "", "M": "1", "folio": "067 m009 161", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 333 1544" },
-      { "id": "CRI-83-18", "num": "18", "nombre": "ESTHER RAMÍREZ / DAVID", "casa": "83", "R": "2", "V": "", "M": "", "folio": "084 096", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "CRI-88-19", "num": "19", "nombre": "TERESA TOVAR", "casa": "88", "R": "2", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-89-20", "num": "20", "nombre": "JOEL PÉREZ", "casa": "89", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CRI-94-21", "num": "21", "nombre": "JULIO LOZA AGUIRRE", "casa": "94", "R": "3", "V": "", "M": "", "folio": "059 071 083 075", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 124 9349" },
-      { "id": "CRI-95-22", "num": "22", "nombre": "JOSÉ CONDE", "casa": "95", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "466 121 2643" },
-      { "id": "CRI-100-23", "num": "23", "nombre": "C. ALBERTO DÍAZ", "casa": "100", "R": "1", "V": "1", "M": "", "folio": "DIC PAGADO  156 176", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "CRI-106-24", "num": "24", "nombre": "GABRIEL GARCÍA R.", "casa": "106", "R": "1", "V": "", "M": "", "folio": "130", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 245 4585" },
-      { "id": "CRI-112-25", "num": "25", "nombre": "JOSÉ LUIS AMÉZQUITA", "casa": "112", "R": "2", "V": "3", "M": "1", "folio": "010 022 160 172 183 m007", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 629 1973" },
-      { "id": "CRI-118-26", "num": "26", "nombre": "VERÓNICA GÓMEZ SAMANO", "casa": "118", "R": "1", "V": "", "M": "1", "folio": "m020 089", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "462 110 0425" },
-      { "id": "CRI-124-27", "num": "27", "nombre": "ARCELIA MEDINA", "casa": "124", "R": "1", "V": "1", "M": "", "folio": "", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "462 176 7935" },
-      { "id": "CRI-130-28", "num": "28", "nombre": "SILVIA SAMANO O.", "casa": "130", "R": "1", "V": "", "M": "", "folio": "153", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 152 7342" },
-      { "id": "CRI-136-29", "num": "29", "nombre": "ISIDRO LIZAMA R.", "casa": "136", "R": "3", "V": "1", "M": "", "folio": "009 021 033 184", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 244 4146" }
-    ],
-    "CERRADA S.A.A.": [
-      { "id": "CER-23-1", "num": "1", "nombre": "JAVIER BAHENA", "casa": "23", "R": "1", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "", "whatsapp": "" },
-      { "id": "CER-29-2", "num": "2", "nombre": "BEATRIZ HERNÁNDEZ", "casa": "29", "R": "2", "V": "", "M": "2", "folio": "114 126 003", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 191 5118" },
-      { "id": "CER-35-3", "num": "3", "nombre": "JUAN CARLOS GONZÁLEZ SÁNCHEZ", "casa": "35", "R": "2", "V": "", "M": "", "folio": "058 070", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "CER-41-4", "num": "4", "nombre": "TERESA SALAZAR", "casa": "41", "R": "1", "V": "", "M": "", "folio": "121", "aporte": 350, "dia": "11", "status": "OK", "whatsapp": "462 402 3489" },
-      { "id": "CER-47-5", "num": "5", "nombre": "ARTURO HERNÁNDEZ ALVARADO", "casa": "47", "R": "1", "V": "2", "M": "", "folio": "080 167 179", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "472 137 8422" },
-      { "id": "CER-53-6", "num": "6", "nombre": "DANIELA MARTÍNEZ SPECIA", "casa": "53", "R": "2", "V": "", "M": "", "folio": "", "aporte": 350, "dia": "5", "status": "OK", "whatsapp": "462 593 1969" },
-      { "id": "CER-59-7", "num": "7", "nombre": "LILIANA SIERRA MORENO", "casa": "59", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CER-65-8", "num": "8", "nombre": "MA. ISABEL MORALES GARCÍA", "casa": "65", "R": "1", "V": "1", "M": "1", "folio": "171 118 m008", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 484 2755" },
-      { "id": "CER-77-9", "num": "9", "nombre": "MA. ANGÉLICA REYES NAVARRO", "casa": "77", "R": "3", "V": "2", "M": "", "folio": "018 030 042 174 162", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 127 1310" },
-      { "id": "CER-83-10", "num": "10", "nombre": "AURELIA RIVERA / TERESA M.B.", "casa": "83", "R": "2", "V": "", "M": "", "folio": "034 046", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 599 4830" },
-      { "id": "CER-89-11", "num": "11", "nombre": "LILIA SAUCEDO GALVÁN / MAURICIO FLORES", "casa": "89", "R": "2", "V": "", "M": "1", "folio": "", "aporte": 350, "dia": "6", "status": "OK", "whatsapp": "462 107 3459" },
-      { "id": "CER-95-12", "num": "12", "nombre": "HERIBERTO NAVARRO", "casa": "95", "R": "1", "V": "", "M": "", "folio": "131", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "CER-101B-13", "num": "13", "nombre": "LUZ ELENA CORONA SILVA", "casa": "101-B", "R": "2", "V": "", "M": "", "folio": "035 047", "aporte": 350, "dia": "1", "status": "OK", "whatsapp": "462 185 9349" },
-      { "id": "CER-107-14", "num": "14", "nombre": "NÉSTOR PINEDA / YESSICA RIVERA", "casa": "107", "R": "2", "V": "", "M": "", "folio": "yessriverar@gmail.com", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 148 4770" },
-      { "id": "CER-113-15", "num": "15", "nombre": "VACIO", "casa": "113", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "" },
-      { "id": "CER-119-16", "num": "16", "nombre": "LAURA EUDAVE VELASCO", "casa": "119", "R": "1", "V": "", "M": "3", "folio": "082 m002 025 019", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "CER-125-17", "num": "17", "nombre": "LINDA MTNZ DGDO / LORETO MARMOLEJO", "casa": "125", "R": "3", "V": "", "M": "", "folio": "101 113 125", "aporte": 350, "dia": "3", "status": "OK", "whatsapp": "" },
-      { "id": "CER-131-18", "num": "18", "nombre": "MA. GUADALUPE GALVÁN MANCILLA", "casa": "131", "R": "1", "V": "3", "M": "", "folio": "092 166 178 190", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 234 0106" },
-      { "id": "CER-137-19", "num": "19", "nombre": "ERNESTO ARROYO", "casa": "137", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "", "whatsapp": "" },
-      { "id": "CER-107B-20", "num": "20", "nombre": "MARISOL CONEJO", "casa": "107-B", "R": "1", "V": "4", "M": "", "folio": "", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "462 211 8014" },
-      { "id": "CER-068191168180192-21", "num": "21", "nombre": "m.cnejo1493@icloud.com; wolfangaxel@gmail.com", "casa": "068 191 168 180 192", "R": "", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "", "whatsapp": "" },
-      { "id": "CER-106-22", "num": "21", "nombre": "ALBA MONROY", "casa": "106", "R": "3", "V": "", "M": "", "folio": "103 115 127", "aporte": 350, "dia": "4", "status": "OK", "whatsapp": "" },
-      { "id": "CER-105-23", "num": "22", "nombre": "ESTEBAN ALMARAZ", "casa": "105", "R": "2", "V": "", "M": "", "folio": "sandra_mm12@hotmail.com; ealmamor@yahoo.com.mx", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 244 9348" },
-      { "id": "CER-104A-24", "num": "23", "nombre": "ULISES HERNÁNDEZ", "casa": "104-A", "R": "3", "V": "", "M": "", "folio": "081 093 105", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "462 153 3959" },
-      { "id": "CER-5-25", "num": "24", "nombre": "GABRIEL ZEIDA", "casa": "5", "R": "3", "V": "", "M": "", "folio": "117 129 141", "aporte": 350, "dia": "2", "status": "OK", "whatsapp": "" },
-      { "id": "CER-101-26", "num": "25", "nombre": "REBECA CONSTANTINI", "casa": "101", "R": "2", "V": "", "M": "", "folio": "", "aporte": 0, "dia": "", "status": "NOK", "whatsapp": "462 628 1730" }
-    ]
+      month: 11, // 0-indexed: 11 = Diciembre
+      year: 2026,
+      saldoAnterior: 12283,
+      saldoHistorico: 9789,
+      expenses: [
+        { concept: 'SEGURIDAD', amount: 28500 },
+        { concept: 'CFE', amount: 0 },
+        { concept: '15 Conos para control de acceso y mantenimiento', amount: 1620 },
+        { concept: 'INTERNET', amount: 349 },
+        { concept: 'CANDADOS', amount: 600 }
+      ],
+      streets: {
+        'MARGARITAS': [
+          { id: 'MAR-154-1', num: '1', nombre: 'ANA KAREN VARGAS / VERÓNICA VARGAS', casa: '154', R: '1', V: '1', M: '', folio: '007 173', aporte: 350, dia: '1', status: 'OK', whatsapp: '462 337 7216' },
+          { id: 'MAR-160-2', num: '2', nombre: 'JUAN GRANADOS', casa: '160', R: '4', V: '', M: '', folio: '155 012 024 036', aporte: 350, dia: '3', status: 'OK', whatsapp: '' },
+          { id: 'MAR-166-3', num: '3', nombre: 'JOSÉ TORRES CUELLAR', casa: '166', R: '1', V: '', M: '1', folio: '144 157', aporte: 350, dia: '3', status: 'OK', whatsapp: '' },
+          { id: 'MAR-172-4', num: '4', nombre: 'CARLOS CASILLAS LAGUNA', casa: '172', R: '1', V: '', M: '', folio: 'Icikrlolaguna@outlook.com', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 210 3447' },
+          { id: 'MAR-173-5', num: '5', nombre: 'ROSA ELENA VALLE (PAOLA)', casa: '173', R: '3', V: '', M: '', folio: '145 025 172', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 305 8241' },
+          { id: 'MAR-178-6', num: '6', nombre: 'ANGEL GONZÁLEZ', casa: '178', R: '2', V: '', M: '2', folio: '001 013 011 005', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 147 7943' },
+          { id: 'MAR-179-7', num: '7', nombre: 'GERMÁN SAMANO', casa: '179', R: '1', V: '', M: '', folio: '', aporte: 350, dia: '3', status: 'OK', whatsapp: '461 110 8969' }
+        ],
+        'AVE DEL PARAÍSO': [
+          { id: 'AVE-167-1', num: '1', nombre: 'PEDRO GONZÁLEZ', casa: '167', R: '1', V: '1', M: '', folio: '136 165', aporte: 350, dia: '5', status: 'OK', whatsapp: '' },
+          { id: 'AVE-172-2', num: '2', nombre: 'PAMELA GUTIERREZ RANGEL', casa: '172', R: '3', V: '', M: '', folio: '045 057 069', aporte: 350, dia: '2', status: 'OK', whatsapp: '462 286 0092' },
+          { id: 'AVE-173-3', num: '3', nombre: 'SILVIA PEDROZA', casa: '173', R: '2', V: '', M: '', folio: '137 149', aporte: 350, dia: '3', status: 'OK', whatsapp: '462 211 3842' },
+          { id: 'AVE-178-4', num: '4', nombre: 'BERTHA CASTAÑEDA', casa: '178', R: '2', V: '', M: '1', folio: '', aporte: 350, dia: '8', status: 'OK', whatsapp: '' },
+          { id: 'AVE-179A-5', num: '5', nombre: 'JESSICA GARCÍA', casa: '179-A', R: '1', V: '', M: '1', folio: '', aporte: 175, dia: '4', status: 'OK', whatsapp: '' },
+          { id: 'AVE-179B-6', num: '6', nombre: 'MOISÉS DAVID GUDIÑO', casa: '179-B', R: '', V: '', M: '2', folio: '', aporte: 0, dia: '', status: '-', whatsapp: '' },
+          { id: 'AVE-184-7', num: '7', nombre: 'LIDIA RAMOS', casa: '184', R: '2', V: '', M: '', folio: '', aporte: 350, dia: '3', status: 'OK', whatsapp: '' }
+        ],
+        'CRISANTEMO': [
+          { id: 'CRI-28-1', num: '1', nombre: 'JORGE E. CABALLERO RIVERA', casa: '28', R: '2', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'OK', whatsapp: '462 101 3327' },
+          { id: 'CRI-34-2', num: '2', nombre: 'CARLOS DIMAS', casa: '34', R: '', V: '', M: '', folio: '', aporte: 350, dia: '2', status: 'OK', whatsapp: '' },
+          { id: 'CRI-35-3', num: '3', nombre: 'HUGO VÁZQUEZ', casa: '35', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-40-4', num: '4', nombre: 'GABRIELA REYES', casa: '40', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-41-5', num: '5', nombre: 'MAURICIO ROSAS SAMANO', casa: '41', R: '2', V: '', M: '', folio: '138 150', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 271 5329' },
+          { id: 'CRI-46-6', num: '6', nombre: 'KARINA GUEVARA REYES', casa: '46', R: '1', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' },
+          { id: 'CRI-47-7', num: '7', nombre: 'CLAUDIO CÁRDENAS', casa: '47', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' }
+        ],
+        'CERRADA S.A.A.': [
+          { id: 'CER-23-1', num: '1', nombre: 'JAVIER BAHENA', casa: '23', R: '1', V: '', M: '', folio: '', aporte: 0, dia: '', status: '', whatsapp: '' },
+          { id: 'CER-29-2', num: '2', nombre: 'BEATRIZ HERNÁNDEZ', casa: '29', R: '2', V: '', M: '2', folio: '114 126 003', aporte: 350, dia: '4', status: 'OK', whatsapp: '462 191 5118' },
+          { id: 'CER-35-3', num: '3', nombre: 'JUAN CARLOS GONZÁLEZ SÁNCHEZ', casa: '35', R: '2', V: '', M: '', folio: '058 070', aporte: 350, dia: '2', status: 'OK', whatsapp: '' },
+          { id: 'CER-41-4', num: '4', nombre: 'TERESA SALAZAR', casa: '41', R: '1', V: '', M: '', folio: '121', aporte: 350, dia: '11', status: 'OK', whatsapp: '462 402 3489' },
+          { id: 'CER-47-5', num: '5', nombre: 'ARTURO HERNÁNDEZ ALVARADO', casa: '47', R: '1', V: '2', M: '', folio: '080 167 179', aporte: 350, dia: '4', status: 'OK', whatsapp: '472 137 8422' },
+          { id: 'CER-53-6', num: '6', nombre: 'DANIELA MARTÍNEZ SPECIA', casa: '53', R: '2', V: '', M: '', folio: '', aporte: 350, dia: '5', status: 'OK', whatsapp: '462 593 1969' },
+          { id: 'CER-59-7', num: '7', nombre: 'LILIANA SIERRA MORENO', casa: '59', R: '', V: '', M: '', folio: '', aporte: 0, dia: '', status: 'NOK', whatsapp: '' }
+        ]
       }
     };
 
@@ -624,109 +544,63 @@
       saveState();
     }
 
-let isScannerStarting = false;
-let isHandlingQr = false;
+    function openScannerModal() {
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      document.getElementById('scanner-modal').classList.add('flex');
+      document.getElementById('selected-neighbor-form').classList.add('hidden');
+      document.getElementById('quick-search-input').value = '';
+      document.getElementById('quick-search-results').innerHTML = '';
 
-async function openScannerModal() {
-  if (isScannerStarting) return;
-  isScannerStarting = true;
-  isHandlingQr = false;
+      if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          handleQrDecoded(decodedText);
+        },
+        () => {}
+      ).catch(() => {
+        document.getElementById('qr-reader').innerHTML = '<p class="text-white text-xs p-4 text-center">Cámara no disponible. Usa la búsqueda manual abajo.</p>';
+      });
+    }
 
-  const modal = document.getElementById('scanner-modal');
-  const reader = document.getElementById('qr-reader');
-
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
-  document.getElementById('selected-neighbor-form').classList.add('hidden');
-  document.getElementById('quick-search-input').value = '';
-  document.getElementById('quick-search-results').innerHTML = '';
-
-  if (html5QrCode) {
-    try {
-      if (html5QrCode.isScanning) await html5QrCode.stop();
-      await html5QrCode.clear();
-    } catch (_) {}
-    html5QrCode = null;
-  }
-
-  reader.innerHTML = '';
-  html5QrCode = new Html5Qrcode('qr-reader', {
-    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-    verbose: false
-  });
-
-  const config = {
-    fps: 15,
-    qrbox: (w, h) => {
-      const s = Math.max(180, Math.min(w, h) * 0.72);
-      return { width: s, height: s };
-    },
-    aspectRatio: 1.0
-  };
-
-  const onSuccess = async (decodedText) => {
-    if (isHandlingQr) return;
-    isHandlingQr = true;
-    try {
+    function closeScannerModal() {
       if (html5QrCode && html5QrCode.isScanning) {
-        await html5QrCode.stop();
+        html5QrCode.stop().catch(() => {});
       }
-    } catch (_) {}
-    handleQrDecoded(decodedText);
-  };
+      document.getElementById('scanner-modal').classList.add('hidden');
+      document.getElementById('scanner-modal').classList.remove('flex');
+    }
 
-  try {
-    await html5QrCode.start({ facingMode: 'environment' }, config, onSuccess, () => {});
-  } catch (err) {
-    const msg = (err && (err.name || err.message))
-      ? `${err.name || 'Error'}: ${err.message || err}`
-      : 'Permiso denegado o cámara no disponible';
-    reader.innerHTML = `
-      <div class="text-white text-xs p-4 text-center space-y-2">
-        <p>No se pudo abrir la cámara (${msg}).</p>
-        <button type="button" onclick="openScannerModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-          Reintentar cámara
-        </button>
-      </div>`;
-  } finally {
-    isScannerStarting = false;
-  }
-}
-
-async function closeScannerModal() {
-  isScannerStarting = false;
-  isHandlingQr = false;
-
-  const modal = document.getElementById('scanner-modal');
-  const reader = document.getElementById('qr-reader');
-
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
-
-  if (html5QrCode) {
-    const instance = html5QrCode;
-    html5QrCode = null;
-    try {
-      if (instance.isScanning) await instance.stop();
-    } catch (_) {}
-    try {
-      await instance.clear();
-    } catch (_) {}
-  }
-
-  if (reader) {
-    reader.querySelectorAll('video').forEach((video) => {
-      try {
-        const stream = video.srcObject;
-        if (stream && typeof stream.getTracks === 'function') {
-          stream.getTracks().forEach((track) => track.stop());
+    function handleQrDecoded(id) {
+      for (const st of STREETS) {
+        const idx = state.streets[st].findIndex(r => r.id === id.trim());
+        if (idx !== -1) {
+          selectNeighborForPayment(st, idx);
+          if (html5QrCode && html5QrCode.isScanning) html5QrCode.stop().catch(() => {});
+          return;
         }
-        video.srcObject = null;
-      } catch (_) {}
-    });
-    reader.innerHTML = '';
-  }
-}
+      }
+      alert('QR no encontrado en la base de datos: ' + id);
+    }
+
+    function quickSearchNeighbor() {
+      const q = document.getElementById('quick-search-input').value.trim().toLowerCase();
+      const box = document.getElementById('quick-search-results');
+      box.innerHTML = '';
+      if (!q) return;
+      STREETS.forEach(st => {
+        state.streets[st].forEach((r, idx) => {
+          if (r.nombre.toLowerCase().includes(q) || r.casa.toLowerCase().includes(q)) {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left px-3 py-2 bg-slate-50 hover:bg-emerald-50 rounded-lg text-xs border border-slate-200';
+            btn.innerHTML = `<strong>${r.nombre}</strong> — Casa ${r.casa} <span class="text-slate-400">(${st})</span>`;
+            btn.onclick = () => selectNeighborForPayment(st, idx);
+            box.appendChild(btn);
+          }
+        });
+      });
+    }
 
     function openQuickEdit(street, idx) {
       document.getElementById('scanner-modal').classList.remove('hidden');
