@@ -8,6 +8,8 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     @media print {
       body * { visibility: hidden; }
@@ -43,6 +45,12 @@
         <button onclick="exportToExcel()" class="bg-emerald-900 hover:bg-emerald-950 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
           📥 Exportar Excel (.xlsx)
         </button>
+<button
+  type="button"
+  onclick="exportIncomeStatementPDF()"
+  class="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+  📄 Estado de Resultados (PDF)
+</button>
         <button onclick="confirmCloseMonth()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
           🗓️ Cierre de Mes
         </button>
@@ -745,6 +753,136 @@
 
       XLSX.writeFile(wb, `LISTA_${MONTH_NAMES[state.month]}_${state.year}_BUGAMBILIAS.xlsx`);
     }
+
+    function exportIncomeStatementPDF() {
+  const jspdfLib = window.jspdf && window.jspdf.jsPDF;
+  if (!jspdfLib) {
+    alert('No se cargó jsPDF. Revisa tu conexión o usa la impresión del navegador.');
+    window.print();
+    return;
+  }
+
+  const doc = new jspdfLib({ unit: 'pt', format: 'letter' });
+  const periodLabel = `${MONTH_NAMES[state.month]} ${state.year}`;
+  const totalIngresos = getGrandTotalIngresos();
+  const totalGastos = getGrandTotalGastos();
+  const balanceMes = totalIngresos - totalGastos;
+  const saldoAnterior = Number(state.saldoAnterior || 0);
+  const saldoHistorico = Number(state.saldoHistorico || 0);
+
+  // Encabezado
+  doc.setFillColor(20, 83, 45);
+  doc.rect(0, 0, 612, 76, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Fraccionamiento Bugambilias', 40, 34);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Estado de Resultados Mensual • ${periodLabel}`, 40, 54);
+  doc.text(`Generado: ${new Date().toLocaleDateString('es-MX')}`, 430, 54);
+
+  doc.setTextColor(30, 41, 59);
+
+  // 1. Ingresos por calle
+  const incomeRows = STREETS.map((st) => {
+    const list = state.streets[st] || [];
+    const okCount = list.filter((r) => r.status === 'OK').length;
+    const nokCount = list.filter((r) => r.status === 'NOK').length;
+    return [st, String(list.length), String(okCount), String(nokCount), fmtMoney(getStreetTotal(st))];
+  });
+  incomeRows.push(['TOTAL INGRESOS', '', '', '', fmtMoney(totalIngresos)]);
+
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('1. Ingresos por Calle', 40, 104);
+
+  doc.autoTable({
+    startY: 112,
+    head: [['Calle', 'Padrón', 'OK', 'NOK', 'Subtotal']],
+    body: incomeRows,
+    theme: 'grid',
+    styles: { fontSize: 9, cellPadding: 5 },
+    headStyles: { fillColor: [22, 101, 52] },
+    columnStyles: {
+      1: { halign: 'center' },
+      2: { halign: 'center' },
+      3: { halign: 'center' },
+      4: { halign: 'right', fontStyle: 'bold' }
+    }
+  });
+
+  // 2. Gastos operativos
+  const afterIncomeY = doc.lastAutoTable.finalY + 20;
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('2. Gastos Operativos', 40, afterIncomeY);
+
+  const expenseRows = (state.expenses || []).map((e) => [
+    e.concept || 'Sin concepto',
+    fmtMoney(e.amount || 0)
+  ]);
+  expenseRows.push(['TOTAL GASTOS', fmtMoney(totalGastos)]);
+
+  doc.autoTable({
+    startY: afterIncomeY + 8,
+    head: [['Concepto', 'Monto']],
+    body: expenseRows,
+    theme: 'grid',
+    styles: { fontSize: 9, cellPadding: 5 },
+    headStyles: { fillColor: [153, 27, 27] },
+    columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } }
+  });
+
+  // 3. Resumen del periodo
+  const afterExpensesY = doc.lastAutoTable.finalY + 20;
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('3. Resumen del Periodo', 40, afterExpensesY);
+
+  doc.autoTable({
+    startY: afterExpensesY + 8,
+    head: [['Indicador', 'Importe']],
+    body: [
+      ['Total de Ingresos del Mes', fmtMoney(totalIngresos)],
+      ['Total de Gastos del Mes', fmtMoney(totalGastos)],
+      ['Resultado Neto del Mes (Ingresos - Gastos)', fmtMoney(balanceMes)],
+      ['Saldo Mes Anterior (Referencia)', fmtMoney(saldoAnterior)],
+      ['Saldo Histórico / Referencia', fmtMoney(saldoHistorico)]
+    ],
+    theme: 'striped',
+    styles: { fontSize: 9.5, cellPadding: 6 },
+    headStyles: { fillColor: [30, 41, 59] },
+    columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } }
+  });
+
+  // 4. Desglose de vecinos con adeudo (NOK)
+  const nokRows = [];
+  STREETS.forEach((st) => {
+    (state.streets[st] || []).forEach((r) => {
+      if (r.status === 'NOK') {
+        nokRows.push([st, r.casa || '—', r.nombre || '—', r.whatsapp || '—']);
+      }
+    });
+  });
+
+  const afterSummaryY = doc.lastAutoTable.finalY + 20;
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text(`4. Vecinos con Adeudo (NOK) — ${nokRows.length}`, 40, afterSummaryY);
+
+  doc.autoTable({
+    startY: afterSummaryY + 8,
+    head: [['Calle', 'Casa', 'Nombre', 'WhatsApp']],
+    body: nokRows.length ? nokRows : [['—', '—', 'Sin registros NOK en el periodo', '—']],
+    theme: 'grid',
+    styles: { fontSize: 8.5, cellPadding: 4.5 },
+    headStyles: { fillColor: [180, 83, 9] }
+  });
+
+  const fileName = `ESTADO_RESULTADOS_${MONTH_NAMES[state.month]}_${state.year}_BUGAMBILIAS.pdf`;
+  doc.save(fileName);
+}
 
     renderTabs();
     renderTable();
