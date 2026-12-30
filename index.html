@@ -681,6 +681,41 @@
         });
       });
     }
+    async function closeScannerModal() {
+  const modal = document.getElementById('scanner-modal');
+  const reader = document.getElementById('qr-reader');
+
+  // Cierra la vista de inmediato para no bloquear al usuario
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+
+  if (html5QrCode) {
+    const instance = html5QrCode;
+    html5QrCode = null;
+    try {
+      if (instance.isScanning) {
+        await instance.stop();
+      }
+    } catch (_) {}
+    try {
+      await instance.clear();
+    } catch (_) {}
+  }
+
+  // Libera cualquier pista de video residual en #qr-reader
+  if (reader) {
+    reader.querySelectorAll('video').forEach((video) => {
+      try {
+        const stream = video.srcObject;
+        if (stream && typeof stream.getTracks === 'function') {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+        video.srcObject = null;
+      } catch (_) {}
+    });
+    reader.innerHTML = '';
+  }
+}
 
     function openQuickEdit(street, idx) {
       document.getElementById('scanner-modal').classList.remove('hidden');
