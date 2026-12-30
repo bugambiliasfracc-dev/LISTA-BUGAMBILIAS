@@ -624,7 +624,14 @@
       saveState();
     }
 
-    async function openScannerModal() {
+let isScannerStarting = false;
+let isHandlingQr = false;
+
+async function openScannerModal() {
+  if (isScannerStarting) return;
+  isScannerStarting = true;
+  isHandlingQr = false;
+
   const modal = document.getElementById('scanner-modal');
   const reader = document.getElementById('qr-reader');
 
@@ -634,58 +641,65 @@
   document.getElementById('quick-search-input').value = '';
   document.getElementById('quick-search-results').innerHTML = '';
 
-  if (html5QrCode && html5QrCode.isScanning) {
-    try { await html5QrCode.stop(); } catch (_) {}
+  if (html5QrCode) {
+    try {
+      if (html5QrCode.isScanning) await html5QrCode.stop();
+      await html5QrCode.clear();
+    } catch (_) {}
+    html5QrCode = null;
   }
 
   reader.innerHTML = '';
-  html5QrCode = new Html5Qrcode('qr-reader');
+  html5QrCode = new Html5Qrcode('qr-reader', {
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    verbose: false
+  });
 
-  const config = { fps: 10, qrbox: { width: 220, height: 220 } };
-  const onSuccess = (decodedText) => {
+  const config = {
+    fps: 15,
+    qrbox: (w, h) => {
+      const s = Math.max(180, Math.min(w, h) * 0.72);
+      return { width: s, height: s };
+    },
+    aspectRatio: 1.0
+  };
+
+  const onSuccess = async (decodedText) => {
+    if (isHandlingQr) return;
+    isHandlingQr = true;
+    try {
+      if (html5QrCode && html5QrCode.isScanning) {
+        await html5QrCode.stop();
+      }
+    } catch (_) {}
     handleQrDecoded(decodedText);
   };
 
   try {
-    await html5QrCode.start({ facingMode: { exact: 'environment' } }, config, onSuccess, () => {});
-  } catch (_) {
-    try {
-      await html5QrCode.start({ facingMode: 'environment' }, config, onSuccess, () => {});
-    } catch (err) {
-      const msg = (err && (err.name || err.message)) ? `${err.name || 'Error'}: ${err.message || err}` : 'Permiso denegado o cámara no disponible';
-      reader.innerHTML = `
-        <div class="text-white text-xs p-4 text-center space-y-2">
-          <p>No se pudo abrir la cámara (${msg}).</p>
-          <button type="button" onclick="openScannerModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">
-            Reintentar cámara
-          </button>
-        </div>`;
-    }
+    await html5QrCode.start({ facingMode: 'environment' }, config, onSuccess, () => {});
+  } catch (err) {
+    const msg = (err && (err.name || err.message))
+      ? `${err.name || 'Error'}: ${err.message || err}`
+      : 'Permiso denegado o cámara no disponible';
+    reader.innerHTML = `
+      <div class="text-white text-xs p-4 text-center space-y-2">
+        <p>No se pudo abrir la cámara (${msg}).</p>
+        <button type="button" onclick="openScannerModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+          Reintentar cámara
+        </button>
+      </div>`;
+  } finally {
+    isScannerStarting = false;
   }
 }
 
-    function quickSearchNeighbor() {
-      const q = document.getElementById('quick-search-input').value.trim().toLowerCase();
-      const box = document.getElementById('quick-search-results');
-      box.innerHTML = '';
-      if (!q) return;
-      STREETS.forEach(st => {
-        state.streets[st].forEach((r, idx) => {
-          if (r.nombre.toLowerCase().includes(q) || r.casa.toLowerCase().includes(q)) {
-            const btn = document.createElement('button');
-            btn.className = 'w-full text-left px-3 py-2 bg-slate-50 hover:bg-emerald-50 rounded-lg text-xs border border-slate-200';
-            btn.innerHTML = `<strong>${r.nombre}</strong> — Casa ${r.casa} <span class="text-slate-400">(${st})</span>`;
-            btn.onclick = () => selectNeighborForPayment(st, idx);
-            box.appendChild(btn);
-          }
-        });
-      });
-    }
-    async function closeScannerModal() {
+async function closeScannerModal() {
+  isScannerStarting = false;
+  isHandlingQr = false;
+
   const modal = document.getElementById('scanner-modal');
   const reader = document.getElementById('qr-reader');
 
-  // Cierra la vista de inmediato para no bloquear al usuario
   modal.classList.add('hidden');
   modal.classList.remove('flex');
 
@@ -693,16 +707,13 @@
     const instance = html5QrCode;
     html5QrCode = null;
     try {
-      if (instance.isScanning) {
-        await instance.stop();
-      }
+      if (instance.isScanning) await instance.stop();
     } catch (_) {}
     try {
       await instance.clear();
     } catch (_) {}
   }
 
-  // Libera cualquier pista de video residual en #qr-reader
   if (reader) {
     reader.querySelectorAll('video').forEach((video) => {
       try {
