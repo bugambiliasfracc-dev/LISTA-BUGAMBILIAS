@@ -328,7 +328,19 @@
       <input id="close-month-checkbox" type="checkbox" onchange="toggleCloseMonthSubmit()" class="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
       <span>Ya respaldé el mes y estoy seguro de reiniciar aportes, días y gastos para el nuevo periodo.</span>
     </label>
-
+<div class="space-y-1">
+  <label for="close-month-input" class="block text-xs font-medium text-slate-700">
+    Escribe <span class="font-bold text-rose-700">CERRAR</span> para habilitar el botón:
+  </label>
+  <input
+    id="close-month-input"
+    type="text"
+    autocomplete="off"
+    oninput="toggleCloseMonthSubmit()"
+    placeholder="CERRAR"
+    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-rose-500"
+  />
+</div>
     <div class="flex items-center justify-end gap-2 pt-1">
       <button type="button" onclick="closeCloseMonthModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
         Cancelar
@@ -735,24 +747,84 @@
       switchTab(st);
     }
 
-    function confirmCloseMonth() {
-      const nextMonth = (state.month + 1) % 12;
-      const nextYear = nextMonth === 0 ? state.year + 1 : state.year;
-      if (!confirm(`¿Ejecutar cierre de mes y avanzar a ${MONTH_NAMES[nextMonth]} ${nextYear}?\n\n• Todas las cantidades y días pasarán a cero/vacío.\n• Los estados "OK" se pondrán en blanco.\n• Se conservarán únicamente los "NOK" (morosos).`)) return;
+   function confirmCloseMonth() {
+  const nextMonth = (state.month + 1) % 12;
+  const nextYear = nextMonth === 0 ? state.year + 1 : state.year;
+  const ingresos = getGrandTotalIngresos();
+  const gastos = getGrandTotalGastos();
+  const balance = ingresos - gastos;
 
-      state.month = nextMonth;
-      state.year = nextYear;
-      STREETS.forEach(st => {
-        state.streets[st].forEach(r => {
-          r.aporte = 0;
-          r.dia = '';
-          if (r.status === 'OK') r.status = '';
-        });
-      });
-      saveState();
-      if (activeTab === 'INGRESOS - GASTOS') renderSummary();
-      else renderTable();
-    }
+  document.getElementById('close-month-subtitle').textContent =
+    `Pasar de ${MONTH_NAMES[state.month]} ${state.year} a ${MONTH_NAMES[nextMonth]} ${nextYear}`;
+
+  document.getElementById('close-month-summary').innerHTML = `
+    <div class="flex justify-between"><span>Ingresos del mes:</span><strong>${fmtMoney(ingresos)}</strong></div>
+    <div class="flex justify-between"><span>Gastos del mes:</span><strong>${fmtMoney(gastos)}</strong></div>
+    <div class="flex justify-between border-t border-amber-200 pt-1"><span>Balance a trasladar:</span><strong>${fmtMoney(balance)}</strong></div>
+    <p class="text-[11px] text-amber-900 pt-1">• Aportes y días pasan a 0/vacío.<br>• Estados "OK" se limpian; se conservan los "NOK" y gastos en 0.</p>
+  `;
+
+  const chk = document.getElementById('close-month-checkbox');
+  const inp = document.getElementById('close-month-input');
+  if (chk) chk.checked = false;
+  if (inp) inp.value = '';
+  toggleCloseMonthSubmit();
+
+  const modal = document.getElementById('close-month-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeCloseMonthModal() {
+  const modal = document.getElementById('close-month-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function toggleCloseMonthSubmit() {
+  const chk = document.getElementById('close-month-checkbox');
+  const inp = document.getElementById('close-month-input');
+  const checked = Boolean(chk && chk.checked);
+  const typed = inp ? inp.value.trim().toUpperCase() : '';
+  const ready = checked && typed === 'CERRAR';
+
+  const btn = document.getElementById('confirm-close-month-btn');
+  if (!btn) return;
+  btn.disabled = !ready;
+  btn.classList.toggle('opacity-40', !ready);
+  btn.classList.toggle('cursor-not-allowed', !ready);
+  btn.classList.toggle('hover:bg-rose-700', ready);
+}
+
+function executeCloseMonth() {
+  const chk = document.getElementById('close-month-checkbox');
+  const inp = document.getElementById('close-month-input');
+  const typed = inp ? inp.value.trim().toUpperCase() : '';
+  if (!chk || !chk.checked || typed !== 'CERRAR') return;
+
+  const prevIngresos = getGrandTotalIngresos();
+  const prevGastos = getGrandTotalGastos();
+  const nextMonth = (state.month + 1) % 12;
+  const nextYear = nextMonth === 0 ? state.year + 1 : state.year;
+
+  state.saldoAnterior = prevIngresos - prevGastos;
+  state.month = nextMonth;
+  state.year = nextYear;
+  state.expenses = (state.expenses || []).map((e) => ({ concept: e.concept, amount: 0 }));
+
+  STREETS.forEach((st) => {
+    (state.streets[st] || []).forEach((r) => {
+      r.aporte = 0;
+      r.dia = '';
+      if (r.status === 'OK') r.status = '';
+    });
+  });
+
+  saveState();
+  closeCloseMonthModal();
+  if (activeTab === 'INGRESOS - GASTOS') renderSummary();
+  else renderTable();
+}
 
     function exportToExcel() {
       const wb = XLSX.utils.book_new();
